@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN" data-runtime="browser">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TopoRobust-CF</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08111f;
+      --panel: #101d31;
+      --inset: #0a1525;
+      --line: #263b5b;
+      --text: #e8effa;
+      --muted: #a7b8d1;
+      --cyan: #4dd8cc;
+      --pink: #ff7895;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0, #18264a, var(--bg) 60%);
+      color: var(--text);
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+    }
+    .wrap { max-width: 1240px; margin: auto; padding: 28px 20px 60px; }
+    header { margin-bottom: 20px; }
+    h1 { margin: 0 0 8px; font-size: 30px; }
+    .sub { max-width: 76ch; margin: 0; color: var(--muted); line-height: 1.65; }
+    .portfolio-link { color: var(--cyan); font-size: 13px; }
+    .browser-note { margin-top: 6px; font-size: 12px; }
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; }
+    .panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+    .controls { padding: 17px; position: sticky; top: 14px; align-self: start; }
+    .controls h2, .box h2 { font-size: 15px; margin: 0 0 12px; }
+    label { display: block; color: var(--muted); font-size: 12px; margin: 13px 0 5px; }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      background: #0b1728;
+      border: 1px solid #304766;
+      border-radius: 7px;
+      color: var(--text);
+    }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .run {
+      width: 100%;
+      margin-top: 18px;
+      padding: 10px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--cyan);
+      color: #07111d;
+      font-weight: 750;
+    }
+    .run:disabled { opacity: .65; cursor: wait; }
+    .status { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 10px 0 0; }
+    .status.error { color: #ffabbb; }
+    .main { display: grid; align-content: start; gap: 18px; min-width: 0; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .box { padding: 15px; }
+    .metric { font-size: 22px; font-weight: 750; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .metric small { color: var(--muted); font-size: 11px; font-weight: 400; white-space: nowrap; }
+    .metric-method, .scenario-meta { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .visuals {
+      display: grid;
+      grid-template-areas: "topology comparison";
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+      gap: 18px;
+    }
+    .topology-panel { grid-area: topology; }
+    .comparison { grid-area: comparison; }
+    .topology-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .topology-legend .ap { color: var(--cyan); }
+    .topology-legend .ue { color: var(--pink); }
+    .topology-panel canvas {
+      display: block;
+      width: 100%;
+      height: clamp(256px, 30vw, 328px);
+      border-radius: 10px;
+      background: var(--inset);
+    }
+
+    .metric-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .metric-options button {
+      min-height: 38px;
+      padding: 5px 3px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--inset);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .metric-options button[aria-pressed="true"] { border-color: var(--cyan); background: #173044; color: var(--text); }
+    .chart {
+      --chart-columns: 6.1rem minmax(0, 1fr) 8ch;
+      margin-top: 12px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--inset);
+      font-size: 12px;
+    }
+    .chart-description { margin: 0; color: var(--muted); line-height: 1.5; }
+    .chart-rows { margin: 10px 0 0; padding: 0; list-style: none; }
+    .chart-row, .chart-scale { display: grid; grid-template-columns: var(--chart-columns); column-gap: 8px; align-items: center; }
+    .chart-row { min-height: 32px; }
+    .chart-label { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--strategy-color); }
+    .chart-track { display: block; height: 8px; overflow: hidden; border-radius: 4px; background: #1d304b; }
+    .chart-bar { display: block; height: 100%; border-radius: inherit; background: var(--strategy-color); }
+    .chart-value { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .chart-scale { margin-top: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .chart-scale-range { grid-column: 2; display: flex; justify-content: space-between; gap: 4px; }
+    .chart-scale-range span { font-size: 11px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 9px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 500; }
+    .note p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+    @media (max-width: 1040px) {
+      .visuals { grid-template-areas: "comparison" "topology"; grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .controls { position: static; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 22px 12px 44px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .box { padding: 12px; }
+      .chart { --chart-columns: 5.7rem minmax(0, 1fr) 7ch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="portfolio-link" id="portfolio-link" href="./index.html" hidden>查看项目作品集</a>
+      <h1>TopoRobust-CF</h1>
+      <p class="sub">这个平台模拟多个分布式接入点（AP）协同接收多个终端（UE）的上行传输。调整拓扑或信道，可以在同一场景下比较功率分配策略，观察系统总速率、弱用户速率与公平性之间的取舍。</p>
+      <p class="sub browser-note" id="browser-note" hidden>仿真在浏览器内运行。首次打开需要加载计算环境。</p>
+    </header>
+    <div class="layout">
+      <aside class="panel controls">
+        <h2>场景控制</h2>
+        <label for="aps">AP 数量</label>
+        <input id="aps" type="number" value="32" min="8" max="96">
+        <label for="ues">UE 数量</label>
+        <input id="ues" type="number" value="8" min="2" max="24">
+        <label for="cluster">每个 UE 的服务 AP 数</label>
+        <input id="cluster" type="number" value="16" min="2" max="96">
+        <label for="channel_model">信道模型</label>
+        <select id="channel_model">
+          <option value="rayleigh">平坦 Rayleigh</option>
+          <option value="epa">3GPP EPA</option>
+          <option value="eva">3GPP EVA</option>
+          <option value="tdl_a">3GPP TDL-A</option>
+        </select>
+        <label for="csi_error_db">CSI 设置（dB）</label>
+        <input id="csi_error_db" type="number" value="0" min="0" max="20" step="1">
+        <label for="seed">随机种子</label>
+        <input id="seed" type="number" value="2026">
+        <button type="button" class="run" id="run">生成场景并评估</button>
+        <p class="status" id="status" role="status"></p>
+      </aside>
+      <main class="main">
+        <section class="cards" aria-label="当前场景表现">
+          <div class="panel box">
+            <h2>最高总频谱效率</h2>
+            <div class="metric"><span id="sum">—</span> <small>bit/s/Hz</small></div>
+            <p class="metric-method" id="sum-method"></p>
+          </div>
+          <div class="panel box">
+            <h2>最高边缘速率 P5</h2>
+            <div class="metric"><span id="p5">—</span> <small>bit/s/Hz</small></div>
+            <p class="metric-method" id="p5-method"></p>
+          </div>
+          <div class="panel box">
+            <h2>最高 Jain 公平性</h2>
+            <div class="metric" id="fair">—</div>
+            <p class="metric-method" id="fair-method"></p>
+          </div>
+          <div class="panel box">
+            <h2>当前信道 / CSI</h2>
+            <div class="metric"><span id="loaded">—</span> <small id="csi-result"></small></div>
+            <p class="scenario-meta" id="scenario-meta"></p>
+          </div>
+        </section>
+        <div class="visuals">
+          <section class="panel box comparison" aria-labelledby="comparison-title">
+            <h2 id="comparison-title">策略指标对比</h2>
+            <div class="metric-options" role="group" aria-label="选择要比较的指标">
+              <button type="button" data-metric="sum_rate" aria-pressed="true">总频谱效率</button>
+              <button type="button" data-metric="p5_rate" aria-pressed="false">边缘速率 P5</button>
+              <button type="button" data-metric="jain_fairness" aria-pressed="false">Jain 公平性</button>
+            </div>
+            <div class="chart" id="chart" hidden>
+              <p class="chart-description" id="chart-description"></p>
+              <ul class="chart-rows" id="chart-rows" aria-label="各策略指标值" aria-describedby="chart-description"></ul>
+              <div class="chart-scale" aria-hidden="true">
+                <div class="chart-scale-range"><span>0</span><span id="chart-scale-max"></span></div>
+              </div>
+            </div>
+            <template id="chart-row-template">
+              <li class="chart-row">
+                <span class="chart-label"><span class="swatch" aria-hidden="true"></span><span class="chart-method"></span></span>
+                <span class="chart-track" aria-hidden="true"><span class="chart-bar"></span></span>
+                <span class="chart-value"></span>
+              </li>
+            </template>
+          </section>
+          <section class="panel box topology-panel" aria-labelledby="topology-title">
+            <h2 id="topology-title">AP–UE 拓扑与用户中心关联</h2>
+            <p class="topology-legend" id="topology-legend">
+              <span class="ap">接入点 AP</span><span class="ue">终端 UE</span><span>灰线表示服务关联</span>
+            </p>
+            <canvas id="topology" role="img" aria-labelledby="topology-title topology-legend"></canvas>
+          </section>
+        </div>
+        <section class="panel box" aria-labelledby="results-title">
+          <h2 id="results-title">逐策略结果</h2>
+          <div class="table-scroll">
+            <table aria-labelledby="results-title">
+              <thead>
+                <tr><th scope="col">策略</th><th scope="col">总频谱效率</th><th scope="col">边缘速率 P5</th><th scope="col">最差用户速率</th><th scope="col">Jain</th><th scope="col">总功率</th></tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel box note">
+          <h2>研究问题</h2>
+          <p>当接入点、用户规模或信道条件变化时，图神经网络（GNN）能否用一次推理给出兼顾弱用户与总速率的功率分配？Max-min 侧重保护最弱用户，WMMSE 和 SCA 侧重提高总速率，可以用来对照 GNN 的表现。</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const metrics = {
+      sum_rate: { card: 'sum', description: '所有用户的频谱效率之和（bit/s/Hz）。' },
+      p5_rate: { card: 'p5', description: '用户速率的第 5 百分位，衡量弱用户表现（bit/s/Hz）。' },
+      jain_fairness: { card: 'fair', description: 'Jain 公平指数（0–1），越接近 1，用户速率越均衡。', scaleMax: 1 },
+    };
+    const strategyColors = new Map([
+      ['Equal power', '#ffbd75'],
+      ['Max-min', '#4dd8cc'],
+      ['WMMSE', '#79a7ff'],
+      ['SCA', '#ff7895'],
+      ['GNN policy', '#a88cff'],
+    ]);
+    const byId = id => document.getElementById(id);
+    const metricButtons = document.querySelectorAll('[data-metric]');
+    const topologyCanvas = byId('topology');
+    const browserMode = document.documentElement.dataset.runtime === 'browser';
+    let selectedMetric = 'sum_rate';
+    let currentResult;
+    let simulationWorker;
+
+    function drawTopology(data) {
+      const { width, height } = topologyCanvas.getBoundingClientRect();
+      const pixelRatio = window.devicePixelRatio || 1;
+      topologyCanvas.width = Math.round(width * pixelRatio);
+      topologyCanvas.height = Math.round(height * pixelRatio);
+      const context = topologyCanvas.getContext('2d');
+      context.scale(pixelRatio, pixelRatio);
+
+      const points = data.ap_xy.concat(data.ue_xy);
+      const xs = points.map(point => point[0]);
+      const ys = points.map(point => point[1]);
+      const xMin = Math.min(...xs), yMin = Math.min(...ys);
+      const xSpan = Math.max(...xs) - xMin || 1;
+      const ySpan = Math.max(...ys) - yMin || 1;
+      const xPosition = x => 22 + (x - xMin) / xSpan * (width - 44);
+      const yPosition = y => height - 22 - (y - yMin) / ySpan * (height - 44);
+
+      context.strokeStyle = '#405c79aa';
+      context.lineWidth = 0.65;
+      context.beginPath();
+      data.association.forEach((row, ap) => row.forEach((hasLink, ue) => {
+        if (!hasLink) return;
+        context.moveTo(xPosition(data.ap_xy[ap][0]), yPosition(data.ap_xy[ap][1]));
+        context.lineTo(xPosition(data.ue_xy[ue][0]), yPosition(data.ue_xy[ue][1]));
+      }));
+      context.stroke();
+
+      context.fillStyle = '#4dd8cc';
+      data.ap_xy.forEach(([x, y]) => {
+        context.beginPath();
+        context.arc(xPosition(x), yPosition(y), 3.2, 0, 2 * Math.PI);
+        context.fill();
+      });
+      context.font = '10px system-ui';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      data.ue_xy.forEach(([x, y], index) => {
+        const left = xPosition(x), top = yPosition(y);
+        context.fillStyle = '#ff7895';
+        context.beginPath();
+        context.arc(left, top, 8, 0, 2 * Math.PI);
+        context.fill();
+        context.fillStyle = '#06111e';
+        context.fillText(`U${index + 1}`, left, top);
+      });
+    }
+
+    function formatValue(value) {
+      const rounded = value.toFixed(3);
+      return value > 0 && rounded === '0.000' ? '<0.001' : rounded;
+    }
+
+    function renderComparison(methods) {
+      const metric = metrics[selectedMetric];
+      const largest = Math.max(...methods.map(method => method[selectedMetric]));
+      let scaleMax = metric.scaleMax ?? 1;
+      if (!metric.scaleMax && largest > 0) {
+        const step = 10 ** Math.floor(Math.log10(largest));
+        scaleMax = Math.ceil(largest / step) * step;
+      }
+
+      const template = byId('chart-row-template');
+      const rows = methods.map(method => {
+        const row = template.content.firstElementChild.cloneNode(true);
+        const value = method[selectedMetric];
+        row.style.setProperty('--strategy-color', strategyColors.get(method.method) ?? '#a7b8d1');
+        row.querySelector('.chart-method').textContent = method.method;
+        row.querySelector('.chart-bar').style.width = `${100 * value / scaleMax}%`;
+        row.querySelector('.chart-value').textContent = formatValue(value);
+        return row;
+      });
+      byId('chart-rows').replaceChildren(...rows);
+      byId('chart-description').textContent = metric.description;
+      byId('chart-scale-max').textContent = Number(scaleMax.toPrecision(2)).toString();
+      byId('chart').hidden = false;
+    }
+
+    function renderSummary(methods) {
+      for (const [key, metric] of Object.entries(metrics)) {
+        const highest = Math.max(...methods.map(method => method[key]));
+        const winners = methods.filter(method => method[key] === highest).map(method => method.method);
+        byId(metric.card).textContent = formatValue(highest);
+        byId(`${metric.card}-method`).textContent = winners.join(' / ');
+      }
+    }
+
+    function renderTable(methods) {
+      const rows = byId('rows');
+      rows.replaceChildren();
+      for (const method of methods) {
+        const row = rows.insertRow();
+        row.insertCell().textContent = method.method;
+        for (const key of ['sum_rate', 'p5_rate', 'min_rate', 'jain_fairness', 'total_power']) {
+          row.insertCell().textContent = formatValue(method[key]);
+        }
+      }
+    }
+
+    function render(data) {
+      renderSummary(data.methods);
+      renderComparison(data.methods);
+      renderTable(data.methods);
+      drawTopology(data);
+      const { aps, ues, seed, channel_model, csi_error_db } = data.config;
+      byId('loaded').textContent = channel_model.toUpperCase();
+      byId('csi-result').textContent = csi_error_db === 0 ? '完美 CSI' : `CSI ${csi_error_db} dB`;
+      byId('scenario-meta').textContent = `${aps} AP / ${ues} UE · 种子 ${seed}`;
+    }
+
+    async function requestSimulation(query) {
+      if (!browserMode) {
+        const response = await fetch(`/api/simulate?${query}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        return data;
+      }
+
+      simulationWorker ??= new Worker('./demo-runtime/simulate-worker.js');
+      return new Promise((resolve, reject) => {
+        simulationWorker.onmessage = ({ data: result }) => {
+          if (result.error) reject(new Error(result.error));
+          else resolve(result.data);
+        };
+        simulationWorker.onerror = () => {
+          simulationWorker.terminate();
+          simulationWorker = undefined;
+          reject(new Error('浏览器未能启动仿真线程，请刷新后重试。'));
+        };
+        simulationWorker.postMessage(query.toString());
+      });
+    }
+
+    async function run() {
+      const button = byId('run');
+      const status = byId('status');
+      button.disabled = true;
+      status.classList.remove('error');
+      status.textContent = browserMode && !currentResult ? '正在加载计算环境并运行首个场景…' : '正在生成信道并计算各策略…';
+      const fields = ['aps', 'ues', 'cluster', 'channel_model', 'csi_error_db', 'seed'];
+      const query = new URLSearchParams(fields.map(field => [field, byId(field).value]));
+      try {
+        const data = await requestSimulation(query);
+        render(data);
+        currentResult = data;
+        status.textContent = `已完成 ${data.methods.length} 种策略的评估。`;
+      } catch (error) {
+        status.classList.add('error');
+        const previous = currentResult ? ' 图表显示上次成功的场景。' : '';
+        status.textContent = `运行失败：${error.message}${previous}`;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    metricButtons.forEach(button => button.addEventListener('click', () => {
+      selectedMetric = button.dataset.metric;
+      metricButtons.forEach(option => option.setAttribute('aria-pressed', option === button));
+      if (currentResult) renderComparison(currentResult.methods);
+    }));
+    new ResizeObserver(() => {
+      if (currentResult) drawTopology(currentResult);
+    }).observe(topologyCanvas);
+    byId('portfolio-link').hidden = !browserMode;
+    byId('browser-note').hidden = !browserMode;
+    byId('run').addEventListener('click', run);
+    run();
+  </script>
+</body>
+</html>

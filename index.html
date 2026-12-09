@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TopoRobust-CF 项目作品集。展示 Cell-Free Massive MIMO 上行功率控制仿真、真实演示截图与未见拓扑实验。">
+  <title>TopoRobust-CF | 项目作品集</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #111c37;
+      --muted: #40516d;
+      --line: #cbd5e4;
+      --paper: #ffffff;
+      --surface: #f1f5fb;
+      --accent: #075b6e;
+      --green: #096c78;
+      --violet: #6555ad;
+      --steel: #546983;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+      line-height: 1.65;
+    }
+    h1, h2, h3, p, figure { margin: 0; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    img { display: block; width: 100%; height: auto; }
+    main { max-width: 1240px; margin: 0 auto; padding: 28px clamp(14px, 4vw, 44px) 60px; }
+    .sheet {
+      margin: 0 0 20px;
+      padding: clamp(20px, 4.2vw, 52px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+    }
+    .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; }
+    .field { margin: 0 0 8px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .04em; }
+    h1 { font-size: clamp(2.12rem, 6vw, 4rem); line-height: 1.06; letter-spacing: -.045em; }
+    h2 { font-size: clamp(1.42rem, 3.2vw, 2.15rem); line-height: 1.25; letter-spacing: -.025em; }
+    h3 { font-size: 1rem; line-height: 1.45; }
+    .lede { margin-top: 14px; max-width: 62ch; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 2px; }
+    .action {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 6px 13px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: .86rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .primary { border-color: var(--accent); background: var(--accent); color: white; }
+    .hero-media { max-width: 940px; margin: 24px auto 0; }
+    .shot { display: block; overflow: hidden; border-radius: 12px; }
+    figcaption { margin-top: 8px; color: var(--muted); font-size: .85rem; line-height: 1.6; }
+    figcaption strong { color: var(--ink); }
+    .method { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+    .method > div { border-top: 2px solid var(--line); padding-top: 9px; }
+    .method p { margin-top: 4px; color: var(--muted); font-size: .89rem; }
+    .evidence-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: clamp(16px, 3vw, 32px); margin-top: 22px; }
+    .result { min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    .condition { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
+    .results { margin: 11px 0 0; padding: 0; list-style: none; }
+    .result-row { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 3.8rem; align-items: center; gap: 7px; min-height: 33px; font-size: .83rem; }
+    .result-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+    .track { height: 8px; background: #dce5f0; border-radius: 3px; }
+    .bar { display: block; width: var(--width); height: 100%; background: var(--color); border-radius: inherit; }
+    .axis { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 3.8rem; gap: 7px; margin-top: 2px; color: var(--muted); font-size: .68rem; }
+    .axis > span { grid-column: 2; display: flex; justify-content: space-between; }
+    .takeaway { margin-top: 10px; font-size: .88rem; }
+    .boundaries { display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .boundaries h2 { font-size: 1.12rem; }
+    .boundaries p { color: var(--muted); font-size: .87rem; }
+    .boundaries strong { display: block; color: var(--ink); }
+    .sources { margin-top: 14px; color: var(--muted); font-size: .74rem; line-height: 1.55; }
+    .filename { overflow-wrap: anywhere; }
+    @media (max-width: 720px) {
+      main { padding-top: 12px; }
+      .intro, .evidence-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .method, .boundaries { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+      .method > div { padding-top: 5px; }
+      .hero-media, .evidence-grid, .boundaries { margin-top: 17px; }
+      .result { padding: 12px; }
+    }
+    @page {
+      size: A4;
+      margin: 12mm;
+      @bottom-right {
+        content: "TopoRobust-CF  /  " counter(page);
+        color: #40516d;
+        font: 8pt "Microsoft YaHei", sans-serif;
+      }
+    }
+    @media print {
+      *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body, main { padding: 0; background: white; }
+      body { font-size: 10pt; }
+      main { max-width: none; }
+      .sheet { margin: 0; padding: 0; border: 0; border-radius: 0; }
+      .sheet + .sheet { break-before: page; }
+      h1 { font-size: 34pt; }
+      h2 { font-size: 20pt; }
+      h3 { font-size: 10.5pt; }
+      .intro { display: block; }
+      .field { font-size: 9pt; margin-bottom: 2mm; }
+      .lede { font-size: 9.8pt; margin-top: 2mm; max-width: none; }
+      .actions { display: none; }
+      .hero-media { margin: 4mm auto 0; max-width: 169mm; }
+      .shot { border-radius: 2mm; }
+      figcaption { margin-top: 1.8mm; font-size: 8.6pt; }
+      .method { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; margin-top: 4.5mm; }
+      .method p { font-size: 9pt; }
+      .evidence-grid { display: block; margin-top: 4mm; }
+      .evidence-grid figure { max-width: 148mm; margin: 0 auto; }
+      .result { margin-top: 3mm; padding: 3mm 4mm 3mm; border-radius: 2mm; }
+      .condition { font-size: 8.3pt; margin: 1mm 0 0; }
+      .results { margin-top: 2mm; }
+      .result-row { grid-template-columns: 22mm minmax(0, 1fr) 16mm; min-height: 5mm; font-size: 9pt; }
+      .axis { grid-template-columns: 22mm minmax(0, 1fr) 16mm; font-size: 7.8pt; }
+      .takeaway { margin-top: 1.6mm; font-size: 8.8pt; }
+      .boundaries { grid-template-columns: 25mm minmax(0, 1fr) minmax(0, 1fr); gap: 4mm; margin-top: 3mm; padding-top: 2mm; }
+      .boundaries h2 { font-size: 10.5pt; }
+      .boundaries p { font-size: 8.6pt; }
+      .sources { margin-top: 2mm; font-size: 7.6pt; }
+      figure, .method, .result, .boundaries { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="sheet" aria-labelledby="overview">
+      <header class="intro">
+        <div>
+          <p class="field">Cell-Free Massive MIMO · 上行功率控制</p>
+          <h1 id="overview">TopoRobust-CF</h1>
+          <p class="lede">模拟多个分布式接入点协同接收用户传输，研究环境变化时，由图神经网络（GNN）分配功率能否兼顾系统总速率和弱用户表现。</p>
+        </div>
+        <nav class="actions" aria-label="演示和下载">
+          <a class="action primary" href="./demo.html">打开交互演示</a>
+          <a class="action" href="toporobust-cf-portfolio.pdf" download>下载 PDF</a>
+        </nav>
+      </header>
+
+      <figure class="hero-media">
+        <a class="shot" href="media/dashboard-default.png" aria-label="查看默认仿真场景原图">
+          <img src="media/dashboard-default.png" width="2640" height="2364" alt="TopoRobust-CF 默认仿真场景截图，包含场景控制、接入点与用户拓扑、策略对比和结果表。">
+        </a>
+        <figcaption><strong>默认演示 · 单场景</strong>　32 AP / 8 UE，Rayleigh，完美 CSI，种子 2026。SCA 的总频谱效率为 33.760，Max-min 的 P5 用户速率为 3.499 bit/s/Hz。</figcaption>
+      </figure>
+
+      <div class="method" aria-label="仿真与评估方法">
+        <div><h3>构建信道与拓扑</h3><p>为每个终端选择服务接入点，用最大比合并（MR）计算有效信道、干扰和链路速率。</p></div>
+        <div><h3>学习与优化功率</h3><p>以用户为节点、干扰为边。GNN 学习 Max-min 的功率分配，并在训练中强调低速率用户。</p></div>
+        <div><h3>读懂性能取舍</h3><p>同场景比较等功率、Max-min、WMMSE、SCA 和 GNN，以总频谱效率、P5 和 Jain 指数衡量表现。</p></div>
+      </div>
+    </section>
+
+    <section class="sheet" aria-labelledby="evidence">
+      <h2 id="evidence">拓扑变化后，弱用户表现如何？</h2>
+      <p class="lede">训练场景包含 24–40 个接入点和 6–10 个用户。下面用一个可交互场景展示系统如何变化，再用 10 个配对拓扑衡量不同方法的表现。</p>
+
+      <div class="evidence-grid">
+        <figure>
+          <a class="shot" href="media/dashboard-stress.png" aria-label="查看扩展仿真场景原图">
+            <img src="media/dashboard-stress.png" width="2640" height="2364" alt="扩展仿真场景截图，设置 48 个接入点、12 个用户和 EPA 信道，图中比较边缘速率。">
+          </a>
+          <figcaption><strong>扩展演示 · 单场景</strong>　48 AP / 12 UE，EPA，CSI 8 dB，种子 2026。Max-min 的 P5 为 1.281，GNN 为 0.689 bit/s/Hz。</figcaption>
+        </figure>
+
+        <section class="result" aria-labelledby="result-title">
+          <h3 id="result-title">弱用户速率 P5（bit/s/Hz）</h3>
+          <p class="condition">32 AP / 12 UE，Rayleigh，完美 CSI。每种方法使用同一组 10 个测试拓扑，下列为每拓扑 P5 的平均值。</p>
+          <ol class="results" aria-label="三种方法的平均 P5 结果">
+            <li class="result-row"><span>Max-min</span><span class="track" aria-hidden="true"><span class="bar" style="--width:84.13%;--color:var(--steel)"></span></span><strong>1.262</strong></li>
+            <li class="result-row"><span>GNN</span><span class="track" aria-hidden="true"><span class="bar" style="--width:74.60%;--color:var(--green)"></span></span><strong>1.119</strong></li>
+            <li class="result-row"><span>MLP</span><span class="track" aria-hidden="true"><span class="bar" style="--width:12.55%;--color:var(--violet)"></span></span><strong>0.188</strong></li>
+          </ol>
+          <div class="axis" aria-hidden="true"><span><span>0</span><span>1.5</span></span></div>
+          <p class="takeaway">GNN 的 P5 高于 MLP，低于 Max-min。该组场景下，GNN 的平均总频谱效率为 <strong>17.641</strong>，MLP 为 <strong>24.726 bit/s/Hz</strong>。</p>
+        </section>
+      </div>
+
+      <div class="boundaries">
+        <h2>实验边界</h2>
+        <p><strong>信道信息</strong>CSI 表示信道状态信息。当前误差场景用估计信道构建合并器，功率决策仍使用依赖真实信道的有效增益。</p>
+        <p><strong>在线时延</strong>GNN 单次前向推理是实现方式。计入特征计算后的端到端时延仍待与迭代基线实测比较。</p>
+      </div>
+      <p class="sources">结果来源：项目实验记录 <span class="filename">gnn_benchmark.json</span> 中的 32 AP / 12 UE 测试组。P5 为各拓扑内用户速率的第 5 百分位。截图采自交互仿真网页。</p>
+    </section>
+  </main>
+</body>
+</html>
